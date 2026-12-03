@@ -1,253 +1,642 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>스트림스</title>
+    <title>스트림스 타일 뽑기</title>
+    <style>
+        :root {
+            --bg: #eef2f5;
+            --bar: #1f2b36;
+            --accent: #2f855a;
+            --joker1: #f6d365;
+            --joker2: #fda085;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: var(--bg);
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+            overflow: hidden;
+        }
+
+        #topbar {
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 14px;
+            padding: 8px 12px;
+            background: var(--bar);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            z-index: 5;
+        }
+
+        #topbar .title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-right: auto;
+            white-space: nowrap;
+        }
+
+        #topbar .stat {
+            font-size: 0.92rem;
+            opacity: 0.95;
+            white-space: nowrap;
+        }
+
+        #topbar .stat b {
+            color: #7ee2a8;
+            font-size: 1.05rem;
+        }
+
+        #topbar button {
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #33475b;
+            color: #fff;
+            transition: background .15s;
+            white-space: nowrap;
+        }
+
+        #topbar button:hover {
+            background: #3f5972;
+        }
+
+        #topbar button.primary {
+            background: var(--accent);
+        }
+
+        #topbar button.primary:hover {
+            background: #276749;
+        }
+
+        #topbar button.armed {
+            background: #c53030;
+        }
+
+        #stage {
+            position: relative;
+            flex: 1 1 auto;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(90, 170, 255, 0.10), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(120, 255, 190, 0.10), transparent 40%),
+                var(--bg);
+        }
+
+        .tile {
+            position: absolute;
+            cursor: pointer;
+            perspective: 800px;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        .tile:focus-visible {
+            filter: drop-shadow(0 0 8px #2b6cb0);
+        }
+
+        .flipper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform .5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .tile.flipped .flipper {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+            user-select: none;
+        }
+
+        .front {
+            background: linear-gradient(145deg, #6b7f92, #43566a);
+            color: #fff;
+        }
+
+        .back {
+            background: linear-gradient(145deg, #ffffff, #e7edf2);
+            transform: rotateY(180deg);
+            color: #1a202c;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .back.joker {
+            background: linear-gradient(145deg, var(--joker1), var(--joker2));
+        }
+
+        #history {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            min-height: 56px;
+            background: #fff;
+            border-top: 1px solid #d7dee5;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        #history .hLabel {
+            flex: 0 0 auto;
+            font-weight: 700;
+            color: #2d3748;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        #historyScroll {
+            flex: 1 1 auto;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        #historyList {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 34px;
+            padding: 2px 0;
+            min-width: 100%;
+        }
+
+        #history .sum {
+            flex: 0 0 auto;
+            font-weight: 800;
+            color: #2f855a;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        .chip {
+            flex: 0 0 auto;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #1a202c;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .chip.joker {
+            background: linear-gradient(135deg, var(--joker1), var(--joker2));
+            font-size: 1.1rem;
+        }
+
+        .empty {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        #notice {
+            position: absolute;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%);
+            background: rgba(31, 43, 54, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            z-index: 6;
+            white-space: nowrap;
+            max-width: 92vw;
+        }
+
+        #notice.show {
+            opacity: 1;
+        }
+    </style>
 </head>
-<style>
-    body {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        background-color: #f4f4f4;
-        margin: 0;
-    }
 
-    .container {
-        position: absolute;
-        cursor: pointer;
-        perspective: 800px;
-        width: 100px;
-        height: 100px;
+<body>
+    <div id="topbar">
+        <span class="title">스트림스 타일 뽑기</span>
+        <span class="stat">뽑은 타일 <b id="statDrawn">0</b> / 40</span>
+        <span class="stat">남은 타일 <b id="statRemain">40</b></span>
+        <button id="btnNew" class="primary">새 게임</button>
+        <button id="btnFlipAll">전체 뒤집기</button>
+        <button id="btnScatter">다시 배치</button>
+        <button id="btnFull">전체화면</button>
+    </div>
+    <div id="stage"></div>
+    <div id="history">
+        <span class="hLabel">뽑은 숫자</span>
+        <div id="historyScroll">
+            <div id="historyList"></div>
+        </div>
+        <span class="sum" id="statSum">합계 0</span>
+    </div>
+    <div id="notice"></div>
+    <script>
+        const STORAGE_KEY = 'morningm00n_stream';
+        const TILE_COUNT = 40;
+        const JOKER = 'JOKER';
 
+        // 타일 앞면(뒷면 디자인)용 이모지 풀
+        const EMOJI_POOL = [
+            '💩', '❤️', '👌', '👍', '✌️', '😎', '😴', '👽', '👿', '😺',
+            '🐶', '🐵', '🐱', '🐯', '🐰', '🐭', '🐷', '🐨', '🐸', '🐼',
+            '🐻', '🐔', '🐲', '🐋', '🦐', '🦑', '🐧', '🦴', '🥷', '🎉',
+            '🎃', '🎁', '🕶️', '🎨', '👖', '🧤', '👑', '⚽', '⚾', '🏀',
+            '🏈', '🎱', '⛳', '🏆', '🎴', '♠️', '♣️', '♥️', '♦️', '🔔',
+            '🔒', '🔑', '🔨', '💉', '🔭', '💊', '🧬', '🧲', '💣', '🔍',
+            '💰', '🌈', '🚀', '🎸'
+        ];
 
-        /* 3D 효과를 위한 원근감 설정 */
-    }
+        const stageEl = document.getElementById('stage');
+        const historyList = document.getElementById('historyList');
+        const noticeEl = document.getElementById('notice');
+        const btnNew = document.getElementById('btnNew');
 
-    .flipper {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        transform-style: preserve-3d;
-        transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        let state = null; // { version, numbers:[], emojis:[], flipped:[] }
+        let tiles = [];
+        let toastTimer = null;
+        let resizeTimer = null;
+        let newArmUntil = 0;
 
-    }
+        /* ---------- 게임 데이터 ---------- */
 
-    /* 클릭 시 실행될 애니메이션 */
-    .container.flipped .flipper {
-        transform: rotateY(180deg);
-    }
-
-    .front {
-        background-color: lightgray;
-        transform: rotateY(0deg);
-        color: #fff;
-    }
-
-    .back {
-        background-color: #000;
-        transform: rotateY(180deg);
-        color: #fff;
-    }
-
-    .front,
-    .back {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        backface-visibility: hidden;
-        /* 뒷면 숨기기 */
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3);
-    }
-</style>
-
-<body id="body">
-    <p id="pLeft" style="width:80vw; height: 10vh; position: absolute; top: 0px;">뽑은 타일 수 0개</p>
-    <p id="fullBtn" style="width:20vw; height: 10vh; position: absolute; left: 80vw;top: 0px;">전체화면</p>
-
-
-</body>
-<script>
-    let remainTiles = 0
-    function funcFlip(divId) {
-        let numID = Number(divId.replace('divCont', ''))
-
-        document.getElementById(divId).classList.toggle('flipped');
-        if (!('flip' in curInfor)) {
-            curInfor['flip'] = []
-        }
-        if (document.getElementById(divId).classList.length == 2) {
-            remainTiles += 1
-            curInfor['flip'][numID] = true
-        } else {
-            remainTiles -= 1
-            curInfor['flip'][numID] = false
+        // 물리 컴포넌트 구성: 1~10 각1, 11~19 각2, 20~30 각1, 조커1 = 40장
+        function buildPool() {
+            const arr = [];
+            for (let i = 1; i <= 10; i++) arr.push(i);
+            for (let i = 11; i <= 19; i++) { arr.push(i); arr.push(i); }
+            for (let i = 20; i <= 30; i++) arr.push(i);
+            arr.push(JOKER);
+            return arr;
         }
 
-        console.log(curInfor)
-        localStorage.setItem('morningm00n_stream', JSON.stringify(curInfor))
-        document.getElementById('pLeft').innerHTML = "뽑은 타일 수 " + remainTiles + "개"
+        function shuffle(a) {
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
 
-    }
-    let elemBody = document.getElementById('body');
-    let numbers = []
-    for (let i = 1; i <= 10; i++) {
-        numbers.push(i)
-    }
-    for (let i = 11; i <= 19; i++) {
-        numbers.push(i)
-        numbers.push(i)
-    }
-    for (let i = 20; i <= 30; i++) {
-        numbers.push(i)
-    }
-    numbers.push('☆')
+        function pickEmojis(n) {
+            const pool = shuffle(EMOJI_POOL.slice());
+            const out = [];
+            for (let i = 0; i < n; i++) out.push(pool[i % pool.length]);
+            return out;
+        }
 
-    for (let i = numbers.length - 1; i >= 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
-    }
+        function newGame(silent) {
+            const numbers = shuffle(buildPool());
+            state = {
+                version: 2,
+                numbers: numbers,
+                emojis: pickEmojis(numbers.length),
+                flipped: numbers.map(() => false)
+            };
+            renderAll();
+            save();
+            if (!silent) toast('새 게임을 시작했습니다');
+        }
 
-    let chs = []
-    for (let i = 0; i < 26; ++i) {
-        chs.push(String.fromCharCode(65 + i))
-        chs.push(String.fromCharCode(97 + i))
-    }
-    chs = ['💩', '❤️', '👌', '👍', '✌️', '😎', '😴', '👽', '👿', '😺', '🐶', '🐵', '🐱', '🐯', '🐰', '🐭', '🐷', '🐨', '🐸', '🐼', '🐻', '🐔', '🐲', '🐋', '🦐', '🦑', '🐧', '🦴', '👮‍♀️', '🥷', '🎉', '🎃', '🎁', '🕶️', '🛝', '🎨', '👖', '🧤', '👙', '👑', '⚽', '⚾', '🏀', '🏈', '🎱', '⛳', '🏆', '🎴', '♠️', '♣️', '♥️', '♦️', '🔔', '🔒', '🔑', '🔨', '🪵', '💉', '🔭', '💊', '🧬', '🧲', '💣', '🔍', '💰']
+        /* ---------- 저장 / 복원 ---------- */
 
-    for (let i = chs.length - 1; i >= 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        [chs[i], chs[j]] = [chs[j], chs[i]];
-    }
-
-    let curInfor = {}
-    let storeData = localStorage.getItem('morningm00n_stream')
-    while (storeData != null) {
-        let repeatAns = confirm('진행 중인 게임이 있습니다. 이어서 하시겠습니까?')
-        if (repeatAns == true) {
-            let dictData = JSON.parse(storeData)
-            chs = dictData['chs']
-            numbers = dictData['numbers']
-            curInfor['flip'] = dictData['flip']
-            break
-        } else {
-            let repAns = confirm('새로운 게임을 시작하시겠습니까?')
-            if (repAns == true) {
-                storeData = null
-                curInfor['flip'] = []
+        function save() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                /* 저장 불가(사생활 보호 모드 등) 시 무시 */
             }
         }
-    }
 
-
-    curInfor['chs'] = chs
-    curInfor['numbers'] = numbers
-    localStorage.removeItem('morningm00n_stream')
-
-    for (let i = 0; i < 40; i++) {
-        let div = document.createElement('div');
-        div.className = 'container';
-        div.id = 'divCont' + i;
-        elemBody.appendChild(div);
-        div.innerHTML = "<div class='flipper'><div class='front'><p>"
-            + chs[i] + "</p></div><div class='back'><p>"
-            + numbers[i] + "</p></div></div>";
-        document.getElementById('divCont' + i).addEventListener('click', () => { funcFlip('divCont' + i) });
-        if ('flip' in curInfor && curInfor['flip'][i] == true) {
-            funcFlip('divCont' + i)
-        }
-    }
-
-    document.getElementById('pLeft').innerHTML = "뽑은 타일 수 " + remainTiles + "개"
-
-    function getLoc(locs, len, numOfTry, margin) {
-
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-
-        for (let it = 0; it < numOfTry; ++it) {
-            const x = Math.random() * (width - len * margin);
-            const y = Math.random() * (height * 0.9 - len * margin) + height * 0.1;
-            let overlap = false
-            for (let j = 0; j < locs.length; ++j) {
-                if (!(x > locs[j][0] + len * margin || x + len * margin < locs[j][0] || y > locs[j][1] + len * margin || y + len * margin < locs[j][1])) {
-                    overlap = true
-                    break
-                }
+        function load() {
+            let raw = null;
+            try {
+                raw = localStorage.getItem(STORAGE_KEY);
+            } catch (e) {
+                return false;
             }
-            if (overlap == false) return ([x, y])
-        }
-        return undefined
-    }
-
-    function locateTiles(len, numOfTry, numOfTry2, margin) {
-        let locs = []
-        for (let i = 0; i < 40; i++) {
-            let loc = undefined
-            for (let it = 0; it < numOfTry; ++it) {
-                loc = getLoc(locs, len, numOfTry2, margin)
-                if (loc != undefined) {
-                    locs.push(loc)
-                    break
-                }
+            if (!raw) return false;
+            try {
+                const d = JSON.parse(raw);
+                const valid = d &&
+                    Array.isArray(d.numbers) && d.numbers.length === TILE_COUNT &&
+                    Array.isArray(d.flipped) && d.flipped.length === TILE_COUNT &&
+                    Array.isArray(d.emojis) && d.emojis.length === TILE_COUNT;
+                if (!valid) return false;
+                state = {
+                    version: 2,
+                    numbers: d.numbers,
+                    emojis: d.emojis,
+                    flipped: d.flipped.map(Boolean)
+                };
+                return true;
+            } catch (e) {
+                return false;
             }
-            if (loc == undefined) return undefined
         }
-        console.log("return", locs)
-        return locs
-    }
 
-    function funcLocate() {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-        document.getElementById('pLeft').style.fontSize = height / 40 + "px"
-        document.getElementById('fullBtn').style.fontSize = height / 40 + "px"
-        let p = 2
-        while (true) {
-            if (p > 10) break
-            const len = Math.sqrt(width * height / p / 40)
-            for (let i = 0; i < 10; ++i) {
-                let locs = locateTiles(len, 100, 100, 1.2)
+        /* ---------- 렌더링 ---------- */
 
-                if (locs != undefined) {
-                    for (let i = 0; i < 40; i++) {
-                        const element = document.getElementById('divCont' + i);
-                        element.style.fontSize = len / 2 + "px"
-                        element.style.width = len + "px";
-                        element.style.height = len + "px";
-                        element.style.left = locs[i][0] + "px";
-                        element.style.top = locs[i][1] + "px";
-                        let tiled = Math.random() * 15 - 7.5
-                        element.style.transform = `rotateZ(${tiled}deg)`;
+        function renderAll() {
+            buildTiles();
+            layoutTiles();
+            updateStats();
+            updateHistory();
+        }
+
+        function buildTiles() {
+            stageEl.innerHTML = '';
+            tiles = [];
+            for (let i = 0; i < state.numbers.length; i++) {
+                const val = state.numbers[i];
+                const isJoker = val === JOKER;
+                const tile = document.createElement('div');
+                tile.className = 'tile' + (state.flipped[i] ? ' flipped' : '');
+                tile.tabIndex = 0;
+                tile.setAttribute('role', 'button');
+                tile.setAttribute('aria-label', state.flipped[i] ? (isJoker ? '조커' : String(val)) : '뒤집힌 타일');
+                tile.innerHTML =
+                    '<div class="flipper">' +
+                        '<div class="face front">' + state.emojis[i] + '</div>' +
+                        '<div class="face back' + (isJoker ? ' joker' : '') + '">' +
+                            (isJoker ? '🃏' : val) +
+                        '</div>' +
+                    '</div>';
+
+                const act = () => flipTile(i);
+                tile.addEventListener('click', act);
+                tile.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        act();
                     }
-                    return
+                });
+
+                stageEl.appendChild(tile);
+                tiles.push(tile);
+            }
+        }
+
+        function flipTile(i) {
+            state.flipped[i] = !state.flipped[i];
+            tiles[i].classList.toggle('flipped', state.flipped[i]);
+            const val = state.numbers[i];
+            const isJoker = val === JOKER;
+            tiles[i].setAttribute('aria-label',
+                state.flipped[i] ? (isJoker ? '조커' : String(val)) : '뒤집힌 타일');
+            updateStats();
+            updateHistory();
+            save();
+        }
+
+        function updateStats() {
+            const drawn = state.flipped.filter(Boolean).length;
+            document.getElementById('statDrawn').textContent = drawn;
+            document.getElementById('statRemain').textContent = state.numbers.length - drawn;
+        }
+
+        function updateHistory() {
+            const nums = [];
+            let jokers = 0;
+            for (let i = 0; i < state.numbers.length; i++) {
+                if (!state.flipped[i]) continue;
+                if (state.numbers[i] === JOKER) jokers++;
+                else nums.push(state.numbers[i]);
+            }
+            nums.sort((a, b) => a - b);
+
+            historyList.innerHTML = '';
+            if (nums.length === 0 && jokers === 0) {
+                const e = document.createElement('span');
+                e.className = 'empty';
+                e.textContent = '아직 뽑은 타일이 없습니다';
+                historyList.appendChild(e);
+            } else {
+                for (const n of nums) {
+                    const c = document.createElement('span');
+                    c.className = 'chip';
+                    c.textContent = n;
+                    historyList.appendChild(c);
+                }
+                for (let k = 0; k < jokers; k++) {
+                    const c = document.createElement('span');
+                    c.className = 'chip joker';
+                    c.textContent = '🃏';
+                    c.setAttribute('aria-label', '조커');
+                    historyList.appendChild(c);
                 }
             }
 
-            p *= 1.1
+            const sum = nums.reduce((a, b) => a + b, 0);
+            let sumText = '합계 ' + sum;
+            if (jokers > 0) sumText += ' · 조커 ' + jokers;
+            document.getElementById('statSum').textContent = sumText;
         }
-    }
 
-    window.addEventListener('load', funcLocate);
-    window.addEventListener('resize', funcLocate);
-    document.getElementById('fullBtn').addEventListener('click', function () {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen();
+        /* ---------- 배치 ---------- */
+
+        function placeScatter(n, W, H, len, gap) {
+            const locs = [];
+            for (let i = 0; i < n; i++) {
+                let ok = false;
+                for (let t = 0; t < 250; t++) {
+                    const x = Math.random() * (W - len);
+                    const y = Math.random() * (H - len);
+                    let overlap = false;
+                    for (let j = 0; j < locs.length; j++) {
+                        if (!(x > locs[j][0] + len * gap || locs[j][0] > x + len * gap ||
+                              y > locs[j][1] + len * gap || locs[j][1] > y + len * gap)) {
+                            overlap = true;
+                            break;
+                        }
+                    }
+                    if (!overlap) {
+                        locs.push([x, y]);
+                        ok = true;
+                        break;
+                    }
+                }
+                if (!ok) return null;
+            }
+            return locs;
+        }
+
+        function layoutTiles() {
+            const W = stageEl.clientWidth;
+            const H = stageEl.clientHeight;
+            if (W <= 0 || H <= 0 || tiles.length === 0) return;
+
+            const n = tiles.length;
+            const gap = 1.14;
+            let locs = null;
+            let len = 0;
+
+            // 흩뿌리기: 크기를 줄여가며 40장이 겹치지 않게 배치 시도
+            for (let p = 1.9; p <= 9; p *= 1.12) {
+                len = Math.sqrt(W * H / p / n);
+                len = Math.min(len, Math.min(W, H) * 0.35);
+                if (len < 24) break;
+                locs = placeScatter(n, W, H, len, gap);
+                if (locs) break;
+            }
+
+            // 실패 시 그리드 폴백(항상 배치 보장)
+            if (!locs) {
+                const cols = Math.max(1, Math.round(Math.sqrt(n * W / H)));
+                const rows = Math.ceil(n / cols);
+                const cw = W / cols;
+                const ch = H / rows;
+                len = Math.max(18, Math.min(cw, ch) * 0.86);
+                locs = [];
+                for (let i = 0; i < n; i++) {
+                    const r = Math.floor(i / cols);
+                    const c = i % cols;
+                    const x = c * cw + (cw - len) / 2;
+                    const y = r * ch + (ch - len) / 2;
+                    locs.push([x, y]);
+                }
+            }
+
+            const rotRange = locs === null ? 0 : 4;
+            for (let i = 0; i < n; i++) {
+                const t = tiles[i];
+                t.style.width = len + 'px';
+                t.style.height = len + 'px';
+                t.style.left = locs[i][0] + 'px';
+                t.style.top = locs[i][1] + 'px';
+                const rot = (Math.random() * 2 - 1) * rotRange;
+                t.style.transform = 'rotate(' + rot + 'deg)';
+
+                const backEl = t.querySelector('.back');
+                const frontEl = t.querySelector('.front');
+                const isJoker = backEl.classList.contains('joker');
+                frontEl.style.fontSize = (len * 0.46) + 'px';
+                backEl.style.fontSize = (len * (isJoker ? 0.52 : 0.42)) + 'px';
+            }
+        }
+
+        /* ---------- UI 동작 ---------- */
+
+        function toast(msg) {
+            noticeEl.textContent = msg;
+            noticeEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => noticeEl.classList.remove('show'), 2000);
+        }
+
+        function armNewGame() {
+            const drawn = state.flipped.filter(Boolean).length;
+            if (drawn > 0 && Date.now() > newArmUntil) {
+                newArmUntil = Date.now() + 2500;
+                btnNew.textContent = '한 번 더 누르면 새 게임';
+                btnNew.classList.add('armed');
+                toast('진행 기록이 사라집니다. 한 번 더 누르면 새 게임을 시작합니다.');
+                setTimeout(() => {
+                    if (Date.now() >= newArmUntil) {
+                        btnNew.textContent = '새 게임';
+                        btnNew.classList.remove('armed');
+                    }
+                }, 2600);
+                return false;
+            }
+            btnNew.textContent = '새 게임';
+            btnNew.classList.remove('armed');
+            newArmUntil = 0;
+            return true;
+        }
+
+        btnNew.addEventListener('click', () => {
+            if (armNewGame()) newGame();
+        });
+
+        document.getElementById('btnFlipAll').addEventListener('click', () => {
+            if (state.flipped.every(Boolean)) {
+                toast('이미 모든 타일이 뒤집혀 있습니다');
+                return;
+            }
+            if (!confirm('정말 다 뒤집겠습니까?')) return;
+
+            for (let i = 0; i < state.flipped.length; i++) {
+                state.flipped[i] = true;
+                tiles[i].classList.add('flipped');
+                const isJoker = state.numbers[i] === JOKER;
+                tiles[i].setAttribute('aria-label', isJoker ? '조커' : String(state.numbers[i]));
+            }
+            updateStats();
+            updateHistory();
+            save();
+            toast('모든 타일을 뒤집었습니다');
+        });
+
+        document.getElementById('btnScatter').addEventListener('click', () => {
+            layoutTiles();
+            toast('타일을 다시 배치했습니다');
+        });
+
+        document.getElementById('btnFull').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(layoutTiles, 150);
+        });
+
+        /* ---------- 시작 ---------- */
+
+        if (load()) {
+            renderAll();
+            toast('이전 게임을 이어서 진행합니다');
         } else {
-            document.exitFullscreen();
+            newGame(true);
         }
-    })
 
-
-</script>
+        // 화면 크기가 확정된 뒤 한 번 더 배치(초기 레이아웃 타이밍 보강)
+        requestAnimationFrame(layoutTiles);
+        window.addEventListener('load', layoutTiles);
+    </script>
+</body>
 
 </html>

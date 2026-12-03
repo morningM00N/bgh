@@ -1,92 +1,538 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-        body, a, .divGame{
-            border: 0px;
-            margin: 0px;
-            padding: 0px;
-        }
-        body {
-            width: 100vw;
-        }
-        .divGame {
-            height: 20vh;
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            width: 100vw;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 0px;
-        }
-        a {
-            text-shadow: black 3px 3px 1px;  
-            align-items: center;
-            align-content: center;
-            font-size: min(5vw, 5vh);
-            color: white;
-            height: 100%;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>보드게임 허브</title>
+<style>
+:root {
+    --bg0: #080a0e;
+    --bg1: #0e1219;
+    --panel: rgba(255, 255, 255, 0.045);
+    --panelBorder: rgba(255, 255, 255, 0.09);
+    --text: #f4f0e6;
+    --muted: #8b93a3;
+    --gold: #d4af37;
+    --goldSoft: #f1d98a;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    color: var(--text);
+    font-family: "Pretendard", "Malgun Gothic", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:
+        radial-gradient(1200px 800px at 10% -10%, rgba(212, 175, 55, 0.12), transparent 60%),
+        radial-gradient(1000px 800px at 110% 110%, rgba(60, 120, 200, 0.12), transparent 60%),
+        linear-gradient(160deg, #0a0c10 0%, #11151c 50%, #080a0e 100%);
+    -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 3px);
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    z-index: 0;
+}
+
+::selection {
+    background: rgba(241, 217, 138, 0.3);
+    color: #fff;
+}
+
+.app {
+    position: relative;
+    z-index: 1;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 56px);
+}
+
+.hero {
+    margin-bottom: clamp(24px, 4vw, 46px);
+}
+
+.heroTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 20px);
+    min-width: 0;
+}
+
+.brandMark {
+    width: clamp(48px, 5vw, 66px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    background: linear-gradient(145deg, rgba(241, 217, 138, 0.18), rgba(212, 175, 55, 0.04));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 34px rgba(0, 0, 0, 0.35);
+    color: var(--goldSoft);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 1.3vw, 18px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.brandText { min-width: 0; }
+
+.brandText h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 4.6vw, 56px);
+    line-height: 1.04;
+    letter-spacing: 0.01em;
+    background: linear-gradient(180deg, #fff6d6 0%, #f1d98a 45%, #c9a227 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.brandText p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: clamp(11px, 1.1vw, 14px);
+    letter-spacing: 0.08em;
+}
+
+.heroMeta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--panelBorder);
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+}
+
+.metaDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--goldSoft);
+    box-shadow: 0 0 10px rgba(241, 217, 138, 0.6);
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: clamp(16px, 2.2vw, 28px);
+}
+
+.gameCard {
+    position: relative;
+    overflow: hidden;
+    min-height: 250px;
+    aspect-ratio: 16 / 11;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background:
+        radial-gradient(120% 100% at 20% 0%, rgba(212, 175, 55, 0.16), transparent 60%),
+        linear-gradient(150deg, #1a202b 0%, #0e1219 100%);
+    box-shadow: var(--shadow);
+    isolation: isolate;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 55ms);
+}
+
+.gameCard::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(6, 8, 12, 0.10) 0%, rgba(6, 8, 12, 0.18) 42%, rgba(6, 8, 12, 0.88) 100%),
+        linear-gradient(90deg, rgba(6, 8, 12, 0.28) 0%, transparent 55%);
+}
+
+.gameCard:hover {
+    transform: translateY(-5px);
+    border-color: rgba(212, 175, 55, 0.42);
+    box-shadow: 0 34px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(241, 217, 138, 0.12);
+}
+
+.cover {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center var(--pos, 50%);
+    filter: saturate(0.92) contrast(1.05);
+    transform: scale(1.02);
+    transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
+    user-select: none;
+}
+
+.gameCard:hover .cover {
+    transform: scale(1.07);
+    filter: saturate(1.02) contrast(1.06);
+}
+
+.cardBody {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: clamp(14px, 2vw, 22px);
+}
+
+.cardTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.cardIndex {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(241, 217, 138, 0.3);
+    background: rgba(0, 0, 0, 0.34);
+    color: var(--goldSoft);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    backdrop-filter: blur(6px);
+}
+
+.cardTag {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.3);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    backdrop-filter: blur(6px);
+}
+
+.cardMain {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.gameTitle {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+    word-break: keep-all;
+}
+
+.gameSub {
+    margin: 0 0 4px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+}
+
+.gameLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.gameLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.gameLink:hover {
+    background: var(--goldSoft);
+    border-color: var(--goldSoft);
+    color: #171204;
+    transform: translateY(-1px);
+}
+
+.gameLink:active { transform: translateY(0); }
+
+.gameLink:focus-visible {
+    outline: 2px solid var(--goldSoft);
+    outline-offset: 3px;
+}
+
+.gameLink .arrow {
+    font-size: 12px;
+    transition: transform 0.15s ease;
+}
+
+.gameLink:hover .arrow { transform: translateX(2px); }
+
+.footer {
+    margin-top: clamp(30px, 5vw, 60px);
+    padding-top: 18px;
+    border-top: 1px solid var(--panelBorder);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+}
+
+.footer span:first-child { color: rgba(241, 217, 138, 0.7); }
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(16px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+    .app { padding: 18px 14px 28px; }
+    .heroTop { align-items: flex-start; }
+    .heroMeta { padding: 6px 10px; }
+    .gameCard { aspect-ratio: 4 / 3; min-height: 230px; }
+    .footer { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .gameCard { animation: none; }
+    .gameCard, .cover, .gameLink, .gameLink .arrow { transition: none; }
+}
+</style>
 </head>
+<body>
+<div class="app">
+    <header class="hero">
+        <div class="heroTop">
+            <div class="brand">
+                <div class="brandMark">BGH</div>
+                <div class="brandText">
+                    <h1>보드게임 허브</h1>
+                    <p>테이블 위의 보드게임 도구 모음</p>
+                </div>
+            </div>
+            <div class="heroMeta">
+                <span class="metaDot"></span>
+                <span id="gameCount">7 GAMES</span>
+            </div>
+        </div>
+    </header>
 
-<body id="body">
+    <main>
+        <section class="games" id="games" aria-label="보드게임 도구 목록"></section>
+    </main>
 
-</body>
+    <footer class="footer">
+        <span>TABLE COMPANIONS</span>
+        <span>보드게임을 더 편하게 즐기기 위한 도구들 · <span id="toolCount">11 TOOLS</span></span>
+    </footer>
+</div>
+
 <script>
-    function addBoardGame(backgroundImgSrc,
-        names,
-        htmlAddresses,
-        prop={}, prop2={}
-    ) {
-        let div = document.createElement("div")
-        div.className = "divGame"
-        document.getElementById("body").appendChild(div)
-        div.style.backgroundImage = `url(${backgroundImgSrc})`
-        for (const key in prop) {
-            div.style[key] = prop[key]
+(function () {
+    const GAMES = [
+        {
+            title: "하이시즌",
+            subtitle: "High Season · 개인판 & 주사위판",
+            cover: "https://www.lookout-spiele.de/upload/en_highseason.html_CoverImage.jpg",
+            pos: "5%",
+            links: [
+                { label: "개인판", href: "highseason/highseason.html" },
+                { label: "주사위판", href: "highseason/highseasondiceboard.html" }
+            ]
+        },
+        {
+            title: "영리한 여유",
+            subtitle: "Ganz Schön Clever · 개인판",
+            cover: "https://m.media-amazon.com/images/I/81jFuwrJv8L._UF894,1000_QL80_.jpg",
+            pos: "15%",
+            links: [
+                { label: "개인판", href: "gants/index.html" }
+            ]
+        },
+        {
+            title: "두 배로 영리한 여유",
+            subtitle: "Doppelt So Clever · 개인판",
+            cover: "https://m.media-amazon.com/images/I/81G73LwhnkL.jpg",
+            pos: "15%",
+            links: [
+                { label: "개인판", href: "doppelt/index.html" }
+            ]
+        },
+        {
+            title: "갱스터",
+            subtitle: "The Gang · 진행판",
+            cover: "https://m.media-amazon.com/images/I/81QrPOVjfML._UF894,1000_QL80_.jpg",
+            pos: "5%",
+            links: [
+                { label: "진행판", href: "gang/index.html" }
+            ]
+        },
+        {
+            title: "슈퍼메가 럭키박스",
+            subtitle: "Super Mega Lucky Box · 개인판 & 카드 뽑기",
+            cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPCqA2HnKmekbE41olOhW0-ueQZpOy-PbEZw&s",
+            pos: "15%",
+            links: [
+                { label: "개인판", href: "smlb/smlbi.html" },
+                { label: "카드 뽑기", href: "smlb/smlb.html" }
+            ]
+        },
+        {
+            title: "스트림스",
+            subtitle: "Streams · 개인판 & 타일 뽑기",
+            cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBlHW7nX-zBJWLWH-g9_vDttE55A16OJ6_qg&s",
+            pos: "0%",
+            links: [
+                { label: "개인판", href: "https://morningm00n.github.io/bg/streams.html" },
+                { label: "타일 뽑기", href: "streams/index.html" }
+            ]
+        },
+        {
+            title: "재치와 눈치",
+            subtitle: "Wits & Wagers · 개인판 & 문제 뽑기",
+            cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQInbWZ0rk21oXgWwB1XrGq8-2WAsFb8C-2vw&s",
+            pos: "35%",
+            links: [
+                { label: "개인판", href: "https://morningm00n.github.io/bg/witspersonal.html" },
+                { label: "문제 뽑기", href: "ww/index.html" }
+            ]
         }
+    ];
 
-        for (let i = 0; i < names.length; i++) {
-            let a = document.createElement('a')
-            div.appendChild(a)
-            a.href = htmlAddresses[i]
-            a.innerHTML = names[i]
-            a.style.width = `calc(95vw / ${names.length})`
-            for (const key in prop2) {
-                a.style[key] = prop2[key]
+    const gamesEl = document.getElementById("games");
+    const gameCountEl = document.getElementById("gameCount");
+    const toolCountEl = document.getElementById("toolCount");
+
+    let toolCount = 0;
+
+    GAMES.forEach(function (game, index) {
+        toolCount += game.links.length;
+
+        const card = document.createElement("article");
+        card.className = "gameCard";
+        card.style.setProperty("--i", String(index));
+
+        const img = document.createElement("img");
+        img.className = "cover";
+        img.src = game.cover;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.style.setProperty("--pos", game.pos || "50%");
+        img.addEventListener("error", function () {
+            img.style.display = "none";
+        });
+        card.appendChild(img);
+
+        const body = document.createElement("div");
+        body.className = "cardBody";
+
+        const top = document.createElement("div");
+        top.className = "cardTop";
+
+        const cardIndex = document.createElement("span");
+        cardIndex.className = "cardIndex";
+        cardIndex.textContent = String(index + 1).padStart(2, "0");
+
+        const cardTag = document.createElement("span");
+        cardTag.className = "cardTag";
+        cardTag.textContent = game.links.length > 1 ? "MULTI TOOL" : "TOOL";
+
+        top.appendChild(cardIndex);
+        top.appendChild(cardTag);
+
+        const main = document.createElement("div");
+        main.className = "cardMain";
+
+        const title = document.createElement("h2");
+        title.className = "gameTitle";
+        title.textContent = game.title;
+
+        const sub = document.createElement("p");
+        sub.className = "gameSub";
+        sub.textContent = game.subtitle;
+
+        const links = document.createElement("div");
+        links.className = "gameLinks";
+
+        game.links.forEach(function (link) {
+            const a = document.createElement("a");
+            a.className = "gameLink";
+            a.href = link.href;
+            a.textContent = link.label;
+
+            if (/^https?:/i.test(link.href)) {
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
             }
-        }
-    }
 
-    addBoardGame("https://www.lookout-spiele.de/upload/en_highseason.html_CoverImage.jpg",
-        ["하이시즌 개인판", "하이시즌 주사위판"],
-        ["highseason/highseason.html", "highseason/highseasondiceboard.html"],{"backgroundPositionY":"5%"})
-    addBoardGame("https://m.media-amazon.com/images/I/81jFuwrJv8L._UF894,1000_QL80_.jpg",
-        ["영리한 여유"],
-        ["gants/index.html"],{"backgroundPositionY":"15%"})
-    addBoardGame("https://m.media-amazon.com/images/I/81G73LwhnkL.jpg",
-        ["두 배로 영리한 여유"],
-        ["doppelt/index.html"],{"backgroundPositionY":"15%"})
-    addBoardGame("https://m.media-amazon.com/images/I/81QrPOVjfML._UF894,1000_QL80_.jpg",
-        ["갱스터 진행판"],
-        ["gang/index.html"],{"backgroundPositionY":"5%"})
-    addBoardGame("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPCqA2HnKmekbE41olOhW0-ueQZpOy-PbEZw&s",
-        ["슈퍼메가 럭키박스 개인판", "슈퍼메가 럭키박스 카드 뽑기"],
-        ["smlb/smlbi.html", "smlb/smlb.html"],{"backgroundPositionY":"15%"})
-    addBoardGame("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBlHW7nX-zBJWLWH-g9_vDttE55A16OJ6_qg&s",
-        ["스트림스 개인판", "스트림스 타일 뽑기"],
-        ["https://morningm00n.github.io/bg/streams.html", "streams/index.html"],{"backgroundPositionY":"0%"})
-    addBoardGame("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQInbWZ0rk21oXgWwB1XrGq8-2WAsFb8C-2vw&s",
-        ["재치와 눈치 개인판", "재치와 눈치 문제 뽑기"],
-        ["https://morningm00n.github.io/bg/witspersonal.html", "ww/index.html"],{"backgroundPositionY":"35%"})
+            const arrow = document.createElement("span");
+            arrow.className = "arrow";
+            arrow.textContent = "→";
+            a.appendChild(arrow);
+            links.appendChild(a);
+        });
+
+        main.appendChild(title);
+        main.appendChild(sub);
+        main.appendChild(links);
+
+        body.appendChild(top);
+        body.appendChild(main);
+        card.appendChild(body);
+        gamesEl.appendChild(card);
+    });
+
+    gameCountEl.textContent = GAMES.length + " GAMES";
+    toolCountEl.textContent = toolCount + " TOOLS";
+})();
 </script>
-
+</body>
 </html>

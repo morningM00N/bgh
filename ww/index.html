@@ -6,282 +6,808 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>재치와 눈치</title>
     <style>
+        :root {
+            --bg1: #0b1220;
+            --bg2: #111c2e;
+            --accent: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background-color: #f4f4f4;
+            height: 100%;
+        }
+
+        body {
             margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #e2e8f0;
+            font-family: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+            background:
+                radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+                radial-gradient(900px 500px at 100% 110%, rgba(34, 197, 94, 0.15), transparent 60%),
+                linear-gradient(160deg, var(--bg1), var(--bg2));
+        }
+
+        /* ---------- 상단 바 ---------- */
+        .topbar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 18px;
+            background: rgba(10, 18, 30, 0.55);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+            backdrop-filter: blur(10px);
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: .2px;
+            white-space: nowrap;
+        }
+
+        .brand .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #22c55e);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+        }
+
+        .spacer {
+            flex: 1 1 auto;
+        }
+
+        .status {
+            font-size: .8rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        .status.problem {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .status.answer {
+            background: rgba(34, 197, 94, 0.15);
+            color: #86efac;
+            border-color: rgba(34, 197, 94, 0.35);
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: .9rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #e2e8f0;
+            background: rgba(148, 163, 184, 0.15);
+            transition: transform .12s ease, background .15s ease, box-shadow .15s ease, filter .15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: rgba(148, 163, 184, 0.28);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, #0ea5e9, #22c55e);
+            color: #04121f;
+            box-shadow: 0 8px 20px -8px rgba(34, 197, 94, 0.7);
+        }
+
+        .btn.primary:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 10px 26px -8px rgba(56, 189, 248, 0.8);
+        }
+
+        /* ---------- 카드 ---------- */
+        .stage {
+            position: relative;
+            flex: 1 1 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 16px;
         }
 
         .container {
             position: relative;
-            width: 100vw;
-            /* 직사각형 너비 */
-            height: 100vh;
-            /* 직사각형 높이 */
+            perspective: 1400px;
             cursor: pointer;
-            perspective: 800px;
-            /* 3D 효과를 위한 원근감 설정 */
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            border-radius: 20px;
+            box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(148, 163, 184, 0.18);
+        }
+
+        .container:focus-visible {
+            box-shadow: 0 0 0 3px var(--accent), 0 40px 90px -30px rgba(0, 0, 0, 0.9);
         }
 
         .flipper {
             position: absolute;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             transform-style: preserve-3d;
-            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transition: transform .8s cubic-bezier(.2, .8, .2, 1);
         }
 
-        /* 클릭 시 실행될 애니메이션 */
         .container.flipped .flipper {
             transform: rotateY(180deg);
         }
 
-        .front,
-        .back {
+        .face {
             position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            /* 뒷면 숨기기 */
-            border-radius: 8px;
+            inset: 0;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            background: #fff;
         }
 
-        .front {
-            background-color: #fff;
-            transform: rotateY(0deg);
-        }
-
-        .back {
-            background-color: #fff;
+        .face.back {
             transform: rotateY(180deg);
         }
 
-        .front img,
-        .back img {
-            display: block;
+        .face img {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
-        table {
-            left: 5%;
+        .overlay {
             position: absolute;
+            inset: 0;
+            left: 5%;
             width: 78%;
-            height: 100%;
+            overflow: hidden;
         }
 
-        td {
-            height: 50%;
+        .overlay table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .overlay td {
+            vertical-align: middle;
             text-align: center;
+            color: #1e293b;
+            line-height: 1.32;
+            padding: 0 1%;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+        }
+
+        .qtxt {
+            font-size: calc(var(--card-h, 320px) * .085);
+            font-weight: 700;
+        }
+
+        .ans {
+            font-size: calc(var(--card-h, 320px) * .078);
+            font-weight: 800;
+            color: #0f766e;
+        }
+
+        .ref {
+            font-size: calc(var(--card-h, 320px) * .058);
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: .8rem;
+            color: #94a3b8;
+            opacity: .8;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .hint kbd {
+            background: rgba(148, 163, 184, 0.2);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: .75rem;
+        }
+
+        /* ---------- 로딩 ---------- */
+        .loading {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: rgba(8, 14, 24, 0.88);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .2s;
+        }
+
+        .loading.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 4px solid rgba(148, 163, 184, 0.25);
+            border-top-color: var(--accent);
+            animation: spin .9s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading span {
+            color: #cbd5e1;
+            font-size: .9rem;
+        }
+
+        /* ---------- 확인 모달 ---------- */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(4, 10, 18, 0.6);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .18s;
+        }
+
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            width: min(92vw, 400px);
+            background: linear-gradient(160deg, #16243a, #0f1a2b);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 18px;
+            padding: 26px 24px 20px;
+            box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+            transform: translateY(10px) scale(.98);
+            transition: transform .18s;
+        }
+
+        .modal.open .modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-card p {
+            margin: 0 0 22px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-actions .btn {
+            min-width: 84px;
+        }
+
+        /* ---------- 토스트 ---------- */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 26px;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(15, 26, 43, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #e2e8f0;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: .85rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all .22s;
+            z-index: 95;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .flipper {
+                transition: none;
+            }
+
+            .spinner {
+                animation: none;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="container" id="imageContainer">
-        <div class="flipper">
-            <div class="front">
-                <img id="imgFront" src="problem.png" alt="문제">
-                <table>
-                    <tr>
-                        <td id="tdp1"></td>
-                    </tr>
-                    <tr>
-                        <td id="tdp2"></td>
-                    </tr>
-                </table>
+    <header class="topbar">
+        <div class="brand"><span class="dot"></span><span>재치와 눈치</span></div>
+        <span id="status" class="status problem">문제</span>
+        <div class="spacer"></div>
+        <button id="btnPrimary" class="btn primary">정답 보기</button>
+        <button id="btnFull" class="btn">전체화면</button>
+    </header>
+
+    <main class="stage" id="stage">
+        <div class="container" id="card" role="button" tabindex="0"
+            aria-label="문제 카드. 활성화하면 정답을 확인합니다.">
+            <div class="flipper">
+                <div class="face front">
+                    <img id="imgFront" src="problem.png" alt="문제">
+                    <div class="overlay">
+                        <table>
+                            <colgroup>
+                                <col style="width:100%">
+                            </colgroup>
+                            <tr>
+                                <td id="p1" class="qtxt"></td>
+                            </tr>
+                            <tr>
+                                <td id="p2" class="qtxt"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="face back">
+                    <img id="imgBack" src="answer.png" alt="정답">
+                    <div class="overlay">
+                        <table>
+                            <colgroup>
+                                <col style="width:40%">
+                                <col style="width:60%">
+                            </colgroup>
+                            <tr>
+                                <td id="a1" class="ans"></td>
+                                <td id="r1" class="ref"></td>
+                            </tr>
+                            <tr>
+                                <td id="a2" class="ans"></td>
+                                <td id="r2" class="ref"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
             </div>
-            <div class="back">
-                <img id="imgBack" src="answer.png" alt="정답">
-                <table>
-                    <tr>
-                        <td id="tda1" style="width: 40%;"></td>
-                        <td id="tdr1" style="width: 60%;"></td>
-                    </tr>
-                    <tr>
-                        <td id="tda2" style="width: 40%;"></td>
-                        <td id="tdr2" style="width: 60%;"></td>
-                    </tr>
-                </table>
+        </div>
+        <p class="hint">카드를 클릭하거나 <kbd>Enter</kbd> 로 진행하세요</p>
+    </main>
+
+    <div id="loading" class="loading show">
+        <div class="spinner"></div>
+        <span>문제를 불러오는 중…</span>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-card">
+            <p id="modalMsg"></p>
+            <div class="modal-actions">
+                <button id="modalCancel" class="btn">취소</button>
+                <button id="modalOk" class="btn primary">확인</button>
             </div>
         </div>
     </div>
 
+    <div id="toast" class="toast"></div>
+
     <script>
+        /* ==================== 설정 ==================== */
+        const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRBlTDBERR1Ti5fnr68uMBhEc3wVtq_v-3zH61BkLn68es1E6iVcrJ7ZREdcQfalto9JhxAZNeaFLep/pub?output=tsv';
+        const IMAGE_TOTAL = 125;    // 원격 이미지 문제 수
+        const IMAGE_SPLIT = 55;     // 1~55: answersol/answer, 56~125: problem/problemsol
+        const TEMPLATE_FRONT = 'problem.png';
+        const TEMPLATE_BACK = 'answer.png';
+        const IMG_BASE = 'https://github.com/morningM00N/bg/blob/master/img/wits/';
+        const IMG_SUFFIX = '?raw=true';
+        const FETCH_TIMEOUT_MS = 8000;
 
-        const sheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRBlTDBERR1Ti5fnr68uMBhEc3wVtq_v-3zH61BkLn68es1E6iVcrJ7ZREdcQfalto9JhxAZNeaFLep/pub?output=tsv';
+        /* ==================== 요소 ==================== */
+        const stageEl = document.getElementById('stage');
+        const card = document.getElementById('card');
+        const imgFront = document.getElementById('imgFront');
+        const imgBack = document.getElementById('imgBack');
+        const p1 = document.getElementById('p1');
+        const p2 = document.getElementById('p2');
+        const a1 = document.getElementById('a1');
+        const a2 = document.getElementById('a2');
+        const r1 = document.getElementById('r1');
+        const r2 = document.getElementById('r2');
+        const statusEl = document.getElementById('status');
+        const btnPrimary = document.getElementById('btnPrimary');
+        const btnFull = document.getElementById('btnFull');
+        const loadingEl = document.getElementById('loading');
+        const modal = document.getElementById('modal');
+        const modalMsg = document.getElementById('modalMsg');
+        const modalOk = document.getElementById('modalOk');
+        const modalCancel = document.getElementById('modalCancel');
+        const toastEl = document.getElementById('toast');
 
-        async function fetchSheetData() {
-            try {
-                // CSV 데이터 가져오기
-                const response = await fetch(sheetUrl);
-                const csvText = await response.text();
+        /* ==================== 상태 ==================== */
+        let mode = 'problem';            // 'problem' | 'answer'
+        let ready = false;
+        let busy = false;
+        let sheetProblems = [];          // { q, a, r }
+        let imageBag = null;             // Bag(IMAGE_TOTAL)
+        let sheetBag = null;             // Bag(sheetProblems.length) | null
+        let modalResolver = null;
+        let toastTimer = null;
 
-                // CSV 데이터를 줄 단위로 파싱
-                const rows = csvText.trim().split('\n');
-
-                // 첫 번째 행은 헤더이므로 제거
-                rows.shift();
-
-                // 데이터 파싱 및 HTML에 추가
-                rows.forEach(row => {
-                    // 쉼표로 구분된 각 셀 데이터
-                    const [question, answer, reference] = row.split('\t');
-                    problems.push([question, answer, reference])
-                    used.push(false)
-                });
-
-            } catch (error) {
-                console.error('데이터를 가져오는 중 오류가 발생했습니다:', error);
+        /* ==================== 유틸 ==================== */
+        function shuffle(a) {
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const t = a[i];
+                a[i] = a[j];
+                a[j] = t;
             }
-            await funcProblemSetting()
-        }
-        let problemShow = true
-
-        let problems = []
-        let used = []
-        let usedPrev = []
-        for (let i = 0; i < 125; i++) {
-            usedPrev.push(false)
+            return a;
         }
 
-        fetchSheetData();
+        // 고갈 시 자동 리필되는 "뽑기 주머니" (무한 루프 방지의 핵심)
+        class Bag {
+            constructor(size) {
+                this.size = size;
+                this.items = [];
+                this.refill();
+            }
+            refill() {
+                this.items = [];
+                for (let i = 0; i < this.size; i++) this.items.push(i);
+                shuffle(this.items);
+            }
+            draw() {
+                if (this.items.length === 0) this.refill();
+                return this.items.pop();
+            }
+        }
 
-        const imageContainer = document.getElementById('imageContainer');
+        function toast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
 
-        function funcProblemSetting() {
-            while (true) {
-                let totalNumOfProblems = 125 + problems.length
-                let pTemp = Math.floor(Math.random() * totalNumOfProblems)
-                console.log("pTemp",pTemp)
-                if (pTemp < 125) {
-                    document.getElementById("tdp1").innerHTML = ""
-                    document.getElementById("tdp2").innerHTML = ""
-                    document.getElementById("tda1").innerHTML = ""
-                    document.getElementById("tda2").innerHTML = ""
-                    document.getElementById("tdr1").innerHTML = ""
-                    document.getElementById("tdr2").innerHTML = ""
+        function setLoading(on) {
+            loadingEl.classList.toggle('show', on);
+        }
 
-                    // answer (1).png - answer (55).png
-                    // answersol (1).png - answersol (55).png
-                    // problem (1).png - answer (70).png
-                    if (usedPrev[pTemp] == false) {
-                        usedPrev[pTemp]=true
-                        let randIdx = pTemp + 1
-                        if (randIdx <= 55) {
-                            document.getElementById("imgFront").src = "https://github.com/morningM00N/bg/blob/master/img/wits/answersol (" + randIdx + ").png?raw=true"
-                            document.getElementById("imgBack").src = "https://github.com/morningM00N/bg/blob/master/img/wits/answer (" + randIdx + ").png?raw=true"
-                        } else {
-                            randIdx -= 55
-                            document.getElementById("imgFront").src = "https://github.com/morningM00N/bg/blob/master/img/wits/problem (" + randIdx + ").png?raw=true"
-                            document.getElementById("imgBack").src = "https://github.com/morningM00N/bg/blob/master/img/wits/problemsol (" + randIdx + ").png?raw=true"
-                        }
-                        console.log("set img")
-                        break
+        /* ==================== TSV 파서 (따옴표/CRLF/줄바꿈 처리) ==================== */
+        function parseTSV(text) {
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+            let i = 0;
+            while (i < text.length) {
+                const ch = text[i];
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+                        inQuotes = false; i++; continue;
                     }
-                } else {
+                    field += ch; i++; continue;
+                }
+                if (ch === '"') { inQuotes = true; i++; continue; }
+                if (ch === '\t') { row.push(field); field = ''; i++; continue; }
+                if (ch === '\n' || ch === '\r') {
+                    if (ch === '\r' && text[i + 1] === '\n') i++;
+                    row.push(field); field = ''; rows.push(row); row = [];
+                    i++; continue;
+                }
+                field += ch; i++; continue;
+            }
+            if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+            return rows;
+        }
 
+        async function fetchSheetProblems() {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+            try {
+                const res = await fetch(SHEET_URL, { cache: 'no-store', signal: ctrl.signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const text = await res.text();
+                const rows = parseTSV(text);
+                if (rows.length === 0) return [];
 
-                    document.getElementById("imgFront").src = "problem.png"
-                    document.getElementById("imgBack").src = "answer.png"
+                const headerWords = ['문제', '질문', '정답', '출처', '해설', 'question', 'answer', 'reference'];
+                const first = rows[0].map(c => (c || '').trim().toLowerCase());
+                const isHeader = first.some(c => headerWords.indexOf(c) !== -1);
+                const body = isHeader ? rows.slice(1) : rows;
 
-                    let numOfProblems = problems.length
-                    let randIdx = Math.floor(Math.random() * numOfProblems)
-                    while (used[randIdx] == true) {
-                        randIdx = Math.floor(Math.random() * numOfProblems)
-                    }
-                    used[randIdx] = true
-                    let randIdx2 = Math.floor(Math.random() * numOfProblems)
-                    while (used[randIdx2] == true) {
-                        randIdx2 = Math.floor(Math.random() * numOfProblems)
-                    }
-                    used[randIdx2] = true
-                    console.log(randIdx)
-                    console.log(randIdx2)
-                    document.getElementById("tdp1").innerHTML = problems[randIdx][0]
-                    document.getElementById("tdp2").innerHTML = problems[randIdx2][0]
+                const out = [];
+                for (const r of body) {
+                    const q = (r[0] || '').trim();
+                    if (!q) continue;
+                    out.push({ q: q, a: (r[1] || '').trim(), r: (r[2] || '').trim() });
+                }
+                return out;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
 
-                    setTimeout(() => {
-                        document.getElementById("tda1").innerHTML = problems[randIdx][1]
-                        document.getElementById("tda2").innerHTML = problems[randIdx2][1]
-                        document.getElementById("tdr1").innerHTML = problems[randIdx][2]
-                        document.getElementById("tdr2").innerHTML = problems[randIdx2][2]
-                    }, 1000)
-                    break
+        /* ==================== 이미지 문제 ==================== */
+        function imgUrl(name) {
+            return IMG_BASE + encodeURIComponent(name) + IMG_SUFFIX;
+        }
+
+        function imageFor(i) { // i: 0 ~ 124
+            const n = i + 1;
+            if (n <= IMAGE_SPLIT) {
+                return { front: imgUrl('answersol (' + n + ').png'), back: imgUrl('answer (' + n + ').png') };
+            }
+            const k = n - IMAGE_SPLIT;
+            return { front: imgUrl('problem (' + k + ').png'), back: imgUrl('problemsol (' + k + ').png') };
+        }
+
+        // 새 이미지가 준비된 뒤에 교체 → 깜빡임/깨진 이미지 최소화
+        function applyImage(el, url) {
+            const pre = new Image();
+            pre.onload = () => { el.src = url; };
+            pre.onerror = () => { el.src = url; };
+            pre.src = url;
+        }
+
+        /* ==================== 문제 뽑기 ==================== */
+        function resetBags() {
+            imageBag = new Bag(IMAGE_TOTAL);
+            sheetBag = sheetProblems.length > 0 ? new Bag(sheetProblems.length) : null;
+        }
+
+        // 시트 문제는 카드 1장에 2문제를 보여줌(가능하면 서로 다른 문제)
+        function drawTwoSheet() {
+            const out = [];
+            const seen = new Set();
+            const target = Math.min(2, sheetProblems.length);
+            let guard = 0;
+            while (out.length < target && guard++ < 200) {
+                const v = sheetBag.draw();
+                if (!seen.has(v)) { seen.add(v); out.push(v); }
+            }
+            if (out.length < target) {
+                for (let i = 0; i < sheetProblems.length && out.length < target; i++) {
+                    if (!seen.has(i)) { seen.add(i); out.push(i); }
                 }
             }
+            return out;
         }
 
-        function adjustFontSize() {
-            imageContainer.style.width = "100vw"
-            imageContainer.style.height = "100vh"
-
-            console.log(imageContainer.getBoundingClientRect().height)
-            console.log(imageContainer.getBoundingClientRect().width)
-            if (imageContainer.getBoundingClientRect().width / 10 * 3 < imageContainer.getBoundingClientRect().height) {
-                imageContainer.style.height = imageContainer.getBoundingClientRect().width / 10 * 3 + "px"
+        function pickProblem() {
+            if (sheetBag && sheetProblems.length > 0) {
+                const total = IMAGE_TOTAL + sheetProblems.length;
+                if (Math.random() * total < sheetProblems.length) {
+                    const idxs = drawTwoSheet();
+                    return { type: 'sheet', items: idxs.map(i => sheetProblems[i]) };
+                }
             }
-            else if (imageContainer.getBoundingClientRect().width / 10 * 3 > imageContainer.getBoundingClientRect().height) {
-                imageContainer.style.width = imageContainer.getBoundingClientRect().height * 3 / 10 + "px"
+            const info = imageFor(imageBag.draw());
+            return { type: 'image', front: info.front, back: info.back };
+        }
+
+        /* ==================== 렌더링 ==================== */
+        function clearCells() {
+            [p1, p2, a1, a2, r1, r2].forEach(el => { el.textContent = ''; });
+        }
+
+        function renderProblem(problem) {
+            clearCells();
+            if (problem.type === 'image') {
+                applyImage(imgFront, problem.front);
+                applyImage(imgBack, problem.back);
+                return;
             }
+            // 시트 문제: 템플릿 배경 + 텍스트(textContent로 안전하게 주입)
+            applyImage(imgFront, TEMPLATE_FRONT);
+            applyImage(imgBack, TEMPLATE_BACK);
+            const items = problem.items;
+            if (items[0]) {
+                p1.textContent = items[0].q;
+                a1.textContent = items[0].a;
+                r1.textContent = items[0].r;
+            }
+            if (items[1]) {
+                p2.textContent = items[1].q;
+                a2.textContent = items[1].a;
+                r2.textContent = items[1].r;
+            }
+        }
 
-            console.log(imageContainer.style.height)
-            console.log(imageContainer.style.width)
+        /* ==================== 흐름 ==================== */
+        function updateUI() {
+            const isProblem = mode === 'problem';
+            btnPrimary.textContent = isProblem ? '정답 보기' : '다음 문제';
+            statusEl.textContent = isProblem ? '문제' : '정답';
+            statusEl.className = 'status ' + (isProblem ? 'problem' : 'answer');
+            card.setAttribute('aria-label', isProblem
+                ? '문제 카드. 활성화하면 정답을 확인합니다.'
+                : '정답 카드. 활성화하면 다음 문제로 넘어갑니다.');
+        }
 
+        function showAnswer() {
+            card.classList.add('flipped');
+            mode = 'answer';
+            updateUI();
+        }
 
-            const tds = document.querySelectorAll('td');
+        function nextProblem() {
+            const problem = pickProblem();
+            renderProblem(problem);
+            card.classList.remove('flipped');
+            mode = 'problem';
+            updateUI();
+        }
 
-            tds.forEach(td => {
-                // TD 높이 계산 (border/padding 포함)
-                const tdHeight = td.clientHeight;
+        async function primaryAction() {
+            if (!ready || busy) return;
+            busy = true;
+            try {
+                if (mode === 'problem') {
+                    const ok = await askConfirm('정답을 확인하겠습니까?', '정답 보기', '취소');
+                    if (ok) showAnswer();
+                } else {
+                    const ok = await askConfirm('새로운 문제를 출제하겠습니까?', '새 문제', '취소');
+                    if (ok) nextProblem();
+                }
+            } finally {
+                busy = false;
+            }
+        }
 
-                // 폰트 크기 = 높이의 40%
-                let fontSize = tdHeight * 0.15;
-
-                // 폰트 크기 적용
-                td.style.fontSize = `${fontSize}px`;
+        /* ==================== 확인 모달 ==================== */
+        function askConfirm(msg, okText, cancelText) {
+            return new Promise(resolve => {
+                modalResolver = resolve;
+                modalMsg.textContent = msg;
+                modalOk.textContent = okText || '확인';
+                modalCancel.textContent = cancelText || '취소';
+                modal.classList.add('open');
+                requestAnimationFrame(() => modalOk.focus());
             });
-
-
         }
 
-
-        function funcFlip(event) {
-            if (event.target.tagName == "A" || event.target.closest('a')) return
-            let ans = null
-            if (problemShow == true) {
-                ans = confirm("정답을 확인하겠습니까?")
-            } else {
-                ans = confirm("새로운 문제를 출제합니다!")
-            }
-            if (ans != true) return
-
-
-            if (problemShow == true) {
-                problemShow = false
-            } else {
-                document.getElementById("imgFront").src = "problem.png"
-                funcProblemSetting()
-                problemShow = true
-            }
-            imageContainer.classList.toggle('flipped');
-
+        function closeModal(result) {
+            modal.classList.remove('open');
+            const resolver = modalResolver;
+            modalResolver = null;
+            if (resolver) resolver(result);
+            card.focus({ preventScroll: true });
         }
 
-        imageContainer.addEventListener('click', funcFlip);
+        /* ==================== 화면 맞춤 ==================== */
+        function fitCard() {
+            const availW = stageEl.clientWidth * 0.95;
+            const availH = stageEl.clientHeight * 0.86;
+            if (availW <= 0 || availH <= 0) return;
+            let w = availW;
+            let h = w * 3 / 10;
+            if (h > availH) {
+                h = availH;
+                w = h * 10 / 3;
+            }
+            card.style.width = Math.round(w) + 'px';
+            card.style.height = Math.round(h) + 'px';
+            card.style.setProperty('--card-h', Math.round(h) + 'px');
+        }
 
-        window.addEventListener('load', adjustFontSize);
-        window.addEventListener('resize', adjustFontSize);
+        /* ==================== 이벤트 ==================== */
+        card.addEventListener('click', primaryAction);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                primaryAction();
+            }
+        });
+        btnPrimary.addEventListener('click', primaryAction);
 
+        btnFull.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            btnFull.textContent = document.fullscreenElement ? '창 모드' : '전체화면';
+        });
+
+        modalOk.addEventListener('click', () => closeModal(true));
+        modalCancel.addEventListener('click', () => closeModal(false));
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(false); });
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('open')) return;
+            if (e.key === 'Escape') { e.preventDefault(); closeModal(false); }
+            else if (e.key === 'Enter') { e.preventDefault(); closeModal(true); }
+        });
+
+        window.addEventListener('resize', fitCard);
+        if (window.ResizeObserver) {
+            new ResizeObserver(fitCard).observe(stageEl);
+        }
+
+        /* ==================== 시작 ==================== */
+        async function init() {
+            setLoading(true);
+            try {
+                sheetProblems = await fetchSheetProblems();
+            } catch (e) {
+                sheetProblems = [];
+                toast('시트 데이터를 불러오지 못해 이미지 문제만 사용합니다');
+            }
+            resetBags();
+            ready = true;
+            setLoading(false);
+            nextProblem();
+            fitCard();
+        }
+
+        init();
     </script>
 </body>
 

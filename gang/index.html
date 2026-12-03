@@ -1,274 +1,889 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Gang</title>
-    <style>
-        body,
-        #processArea0,
-        #processArea1 {
-            width: 100vw;
-            margin: 0px;
-            padding: 0px;
-            border: 0px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: min(1.5vw, 1.5vh);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Gang · Card Companion</title>
+<style>
+:root {
+    --bg0: #080a0e;
+    --bg1: #0e1219;
+    --panel: rgba(255, 255, 255, 0.045);
+    --panelBorder: rgba(255, 255, 255, 0.09);
+    --text: #f4f0e6;
+    --muted: #8b93a3;
+    --gold: #d4af37;
+    --goldSoft: #f1d98a;
+    --red: #c0392b;
+    --redSoft: #ff8a7a;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
 
-        .container {
-            position: relative;
-            cursor: pointer;
-            perspective: 800px;
-            box-shadow: min(0.5vw,0.5vh) min(0.5vw,0.5vh) min(1.5vw,1.5vh) rgba(0, 0, 0, 0.5);
-            border-radius: min(2vw,2vh);
-        }
+* { box-sizing: border-box; }
 
-        .flipper {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            transition: transform 1.0s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-        }
+html, body { height: 100%; }
 
-        /* 클릭 시 실행될 애니메이션 */
-        .container.flipped .flipper {
-            transform: rotateY(180deg);
-        }
+body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow: hidden;
+    color: var(--text);
+    font-family: "Pretendard", "Malgun Gothic", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:
+        radial-gradient(1100px 700px at 12% -10%, rgba(212, 175, 55, 0.13), transparent 60%),
+        radial-gradient(900px 700px at 110% 110%, rgba(192, 57, 43, 0.13), transparent 60%),
+        linear-gradient(160deg, #0b0e13 0%, #121620 48%, #080a0e 100%);
+    -webkit-font-smoothing: antialiased;
+}
 
-        .front,
-        .back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+}
 
-        .front {
-            background-color: #fff;
-            transform: rotateY(0deg);
-        }
+.app {
+    height: 100dvh;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: clamp(12px, 2vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1.8vh, 22px);
+}
 
-        .back {
-            background-color: #fff;
-            transform: rotateY(180deg);
-        }
+.topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+}
 
-        .front img,
-        .back img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-    </style>
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.brandMark {
+    width: clamp(42px, 4.4vw, 58px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: radial-gradient(circle at 35% 25%, rgba(241, 217, 138, 0.28), rgba(212, 175, 55, 0.05) 60%);
+    box-shadow: inset 0 0 0 4px rgba(212, 175, 55, 0.06), 0 0 24px rgba(212, 175, 55, 0.12);
+    color: var(--goldSoft);
+    font-size: clamp(20px, 2.2vw, 28px);
+}
+
+.brandText { min-width: 0; }
+
+.brandText h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(22px, 3vw, 38px);
+    letter-spacing: 0.16em;
+    line-height: 1;
+    background: linear-gradient(180deg, #fff6d6 0%, #f1d98a 38%, #c9a227 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+}
+
+.brandText p {
+    margin: 6px 0 0;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.topActions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.stats {
+    display: flex;
+    gap: 8px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 74px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--panelBorder);
+    backdrop-filter: blur(8px);
+}
+
+.statLabel {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+}
+
+.stat b {
+    font-size: 18px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.statChallenge b { color: var(--goldSoft); }
+.statHelper b { color: var(--redSoft); }
+
+.btn {
+    appearance: none;
+    border: 1px solid var(--panelBorder);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.2); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.btn.ghost {
+    border-color: rgba(212, 175, 55, 0.35);
+    color: var(--goldSoft);
+}
+
+.btn.ghost:hover {
+    background: rgba(212, 175, 55, 0.12);
+    border-color: rgba(212, 175, 55, 0.6);
+}
+
+.btn.primary {
+    background: linear-gradient(180deg, rgba(212, 175, 55, 0.95), rgba(160, 124, 24, 0.95));
+    border-color: rgba(241, 217, 138, 0.65);
+    color: #171204;
+}
+
+.btn.primary:hover { background: linear-gradient(180deg, #f1d98a, #c9a227); }
+
+.btn.danger {
+    border-color: rgba(192, 57, 43, 0.45);
+    color: var(--redSoft);
+}
+
+.btn.danger:hover { background: rgba(192, 57, 43, 0.16); border-color: rgba(192, 57, 43, 0.7); }
+
+.table {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(14px, 2.4vh, 28px);
+}
+
+.tokens {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2vh, 20px);
+    min-width: 0;
+}
+
+.tokenGroup { min-width: 0; }
+
+.groupHead {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-left: 2px;
+}
+
+.groupDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    align-self: center;
+}
+
+.successGroup .groupDot { background: var(--goldSoft); box-shadow: 0 0 10px rgba(241, 217, 138, 0.55); }
+.failGroup .groupDot { background: var(--redSoft); box-shadow: 0 0 10px rgba(255, 138, 122, 0.5); }
+
+.groupName {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.successGroup .groupName { color: var(--goldSoft); }
+.failGroup .groupName { color: var(--redSoft); }
+
+.groupSub {
+    margin-left: auto;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+}
+
+.tokenRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1.2vw, 16px);
+}
+
+.container {
+    position: relative;
+    perspective: 900px;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.token {
+    width: 100%;
+    aspect-ratio: 150 / 104;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.token:hover { transform: translateY(-2px); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.6); }
+.token:active { transform: translateY(0); }
+.token:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.successGroup .token.flipped {
+    box-shadow: 0 0 0 1px rgba(241, 217, 138, 0.55), 0 18px 44px rgba(212, 175, 55, 0.18);
+}
+
+.failGroup .token.flipped {
+    box-shadow: 0 0 0 1px rgba(255, 138, 122, 0.5), 0 18px 44px rgba(192, 57, 43, 0.18);
+}
+
+.flipper {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.container.flipped .flipper { transform: rotateY(180deg); }
+
+.cardContainer .flipper { transition-duration: 0.7s; }
+
+.front, .back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #111;
+}
+
+.front { transform: rotateY(0deg); }
+.back { transform: rotateY(180deg); }
+
+.front img, .back img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.cardStage {
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.cardFit {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.cardContainer {
+    flex: 0 0 auto;
+    width: min(60vw, 420px);
+    aspect-ratio: 136 / 190;
+    cursor: default;
+    border-radius: 18px;
+    isolation: isolate;
+    box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(241, 217, 138, 0.18),
+        0 0 40px rgba(212, 175, 55, 0.08);
+}
+
+.cardContainer::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 26px;
+    background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.12), transparent 68%);
+    filter: blur(10px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.cardFace {
+    background-image: url("img/cards3.png");
+    background-size: 300% 300%;
+    background-position: 100% 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.cardHint {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-align: center;
+}
+
+.modalBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(4, 6, 9, 0.72);
+    backdrop-filter: blur(10px);
+}
+
+.modalBackdrop[hidden] { display: none; }
+
+.modal {
+    width: min(92vw, 380px);
+    padding: 26px 24px 20px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(24, 29, 39, 0.98), rgba(13, 16, 22, 0.98));
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    text-align: center;
+}
+
+.modalMark {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    color: var(--goldSoft);
+    font-size: 22px;
+    background: radial-gradient(circle at 35% 25%, rgba(241, 217, 138, 0.28), rgba(212, 175, 55, 0.05) 60%);
+}
+
+.modal h2 {
+    margin: 0 0 8px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+}
+
+.modal p {
+    margin: 0 0 20px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.modalActions {
+    display: flex;
+    gap: 8px;
+}
+
+.modalActions .btn { flex: 1 1 0; }
+
+@media (min-width: 900px) {
+    .table {
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: center;
+        gap: clamp(24px, 4vw, 72px);
+    }
+
+    .tokens {
+        flex: 0 0 clamp(280px, 27vw, 400px);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: clamp(16px, 2vw, 28px);
+        padding: 8px 0;
+    }
+
+    .tokenRow { grid-template-columns: 1fr; gap: clamp(10px, 1.4vh, 16px); }
+
+    .groupHead {
+        margin-bottom: 10px;
+        padding-left: 0;
+    }
+
+    .cardStage {
+        flex: 1 1 auto;
+        height: 100%;
+        min-width: 0;
+    }
+
+    .cardHint { font-size: 12px; }
+}
+
+@media (max-width: 640px) {
+    .topbar { flex-wrap: wrap; gap: 10px; }
+    .topActions { width: 100%; justify-content: space-between; }
+    .stats { flex: 1 1 auto; }
+    .stat { flex: 1 1 0; min-width: 0; padding: 6px 8px; }
+    .statLabel { font-size: 8px; }
+    .stat b { font-size: 16px; }
+    .btn { padding: 8px 12px; font-size: 12px; }
+    .brandText p { display: none; }
+    .brandText h1 { letter-spacing: 0.1em; }
+    .groupSub { display: none; }
+}
+
+@media (max-height: 620px) and (min-width: 900px) {
+    .brandMark { width: 40px; }
+    .brandText h1 { font-size: 22px; }
+    .brandText p { display: none; }
+    .stat { padding: 5px 9px; }
+    .groupHead { margin-bottom: 6px; }
+}
+</style>
 </head>
-
 <body>
-    <div id="processArea0">
-        <div class="container" id="suc1">
-            <div class="flipper">
-                <div class="front">
-                    <img  src="img/sucback.jpg">
-                </div>
-                <div class="back">
-                    <img  src="img/sucfront.jpg">
-                </div>
+<div class="app">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brandMark">♠</div>
+            <div class="brandText">
+                <h1>THE GANG</h1>
+                <p>CHALLENGE · HELPER COMPANION</p>
             </div>
         </div>
-        <div class="container" id="suc2">
-            <div class="flipper">
-                <div class="front">
-                    <img  src="img/sucback.jpg">
+        <div class="topActions">
+            <div class="stats">
+                <div class="stat statChallenge">
+                    <span class="statLabel">CHALLENGE</span>
+                    <b id="challengeCount">10</b>
                 </div>
-                <div class="back">
-                    <img  src="img/sucfront.jpg">
+                <div class="stat statHelper">
+                    <span class="statLabel">HELPER</span>
+                    <b id="helperCount">10</b>
                 </div>
             </div>
+            <button id="btnNew" class="btn ghost" type="button">새 게임</button>
         </div>
-        <div class="container" id="suc3">
-            <div class="flipper">
-                <div class="front">
-                    <img src="img/sucback.jpg">
+    </header>
+
+    <main class="table">
+        <section class="tokens" aria-label="성공 및 실패 토큰">
+            <div class="tokenGroup successGroup">
+                <div class="groupHead">
+                    <span class="groupDot"></span>
+                    <span class="groupName">SUCCESS</span>
+                    <span class="groupSub">CHALLENGE</span>
                 </div>
-                <div class="back">
-                    <img  src="img/sucfront.jpg">
+                <div class="tokenRow" id="processArea0">
+                    <div class="container token" id="suc1" role="button" tabindex="0" aria-label="성공 토큰 1" aria-pressed="false">
+                        <div class="flipper">
+                            <div class="front"><img src="img/sucback.jpg" alt=""></div>
+                            <div class="back"><img src="img/sucfront.jpg" alt=""></div>
+                        </div>
+                    </div>
+                    <div class="container token" id="suc2" role="button" tabindex="0" aria-label="성공 토큰 2" aria-pressed="false">
+                        <div class="flipper">
+                            <div class="front"><img src="img/sucback.jpg" alt=""></div>
+                            <div class="back"><img src="img/sucfront.jpg" alt=""></div>
+                        </div>
+                    </div>
+                    <div class="container token" id="suc3" role="button" tabindex="0" aria-label="성공 토큰 3" aria-pressed="false">
+                        <div class="flipper">
+                            <div class="front"><img src="img/sucback.jpg" alt=""></div>
+                            <div class="back"><img src="img/sucfront.jpg" alt=""></div>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <div class="tokenGroup failGroup">
+                <div class="groupHead">
+                    <span class="groupDot"></span>
+                    <span class="groupName">FAILURE</span>
+                    <span class="groupSub">HELPER</span>
+                </div>
+                <div class="tokenRow" id="processArea1">
+                    <div class="container token" id="fail1" role="button" tabindex="0" aria-label="실패 토큰 1" aria-pressed="false">
+                        <div class="flipper">
+                            <div class="front"><img src="img/failback.jpg" alt=""></div>
+                            <div class="back"><img src="img/failfront.jpg" alt=""></div>
+                        </div>
+                    </div>
+                    <div class="container token" id="fail2" role="button" tabindex="0" aria-label="실패 토큰 2" aria-pressed="false">
+                        <div class="flipper">
+                            <div class="front"><img src="img/failback.jpg" alt=""></div>
+                            <div class="back"><img src="img/failfront.jpg" alt=""></div>
+                        </div>
+                    </div>
+                    <div class="container token" id="fail3" role="button" tabindex="0" aria-label="실패 토큰 3" aria-pressed="false">
+                        <div class="flipper">
+                            <div class="front"><img src="img/failback.jpg" alt=""></div>
+                            <div class="back"><img src="img/failfront.jpg" alt=""></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cardStage" aria-label="공개된 카드">
+            <div class="cardFit" id="cardFit">
+                <div class="container cardContainer" id="newCard">
+                    <div class="flipper">
+                        <div id="cardFront" class="front cardFace"></div>
+                        <div id="cardBack" class="back cardFace"></div>
+                    </div>
+                </div>
+            </div>
+            <p class="cardHint" id="cardHint">토큰을 눌러 카드를 공개하세요</p>
+        </section>
+    </main>
+</div>
+
+<div class="modalBackdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modalMark">♠</div>
+        <h2 id="modalTitle">진행 중인 게임이 있습니다</h2>
+        <p id="modalText">이어서 하시겠습니까?</p>
+        <div class="modalActions">
+            <button id="btnPrimary" class="btn primary" type="button">이어하기</button>
+            <button id="btnSecondary" class="btn danger" type="button">새 게임</button>
         </div>
     </div>
-    <div id="processArea1">
-        <div class="container" id="fail1">
-            <div class="flipper">
-                <div class="front">
-                    <img  src="img/failback.jpg">
-                </div>
-                <div class="back">
-                    <img  src="img/failfront.jpg">
-                </div>
-            </div>
-        </div>
-        <div class="container" id="fail2">
-            <div class="flipper">
-                <div class="front">
-                    <img  src="img/failback.jpg">
-                </div>
-                <div class="back">
-                    <img  src="img/failfront.jpg">
-                </div>
-            </div>
-        </div>
-        <div class="container" id="fail3">
-            <div class="flipper">
-                <div class="front">
-                    <img  src="img/failback.jpg">
-                </div>
-                <div class="back">
-                    <img  src="img/failfront.jpg">
-                </div>
-            </div>
-        </div>
-    </div>
-    <div id="cardArea">
-        <div class="container" id="newCard">
-            <div class="flipper">
-                <div id = "cardFront" class="front">
-                </div>
-                <div id = "cardBack"  class="back">
-                </div>
-            </div>
-        </div>
-    </div>
-</body>
+</div>
+
 <script>
-    for (let index = 0; index < 2; index++) {
-        let processButtons = document.getElementById('processArea' + index).querySelectorAll('.container')
-        for (const btn of processButtons) {
-            btn.style.width = "min(30vw,300px)";
-            btn.style.height = "min(20vw,200px)";
-            btn.addEventListener('click', function () {
-                let target = event.target
-                let newCard = document.getElementById('newCard')
-                while (target.classList.contains("container") == false) {
-                    target = target.parentElement
-                }
-                let targetDiv = document.getElementById('cardFront')
-                if (newCard.classList.contains('flipped')==false){
-                    targetDiv = document.getElementById('cardBack')
-                }
-                target.classList.toggle('flipped');
-                if (target.classList.contains('flipped')){
-                    storeData['fliped'][target.id] = true
-                    if (target.id.includes("suc")==true){
-                        let idx = storeData['challenge'].at(-1)
-                        if (idx==9){
-                            targetDiv.style.backgroundImage="url(img/cards2.png)"
-                            targetDiv.style.backgroundPosition = "0% 0%"
-                        } else {
-                            targetDiv.style.backgroundImage="url(img/cards1.png)"
-                            targetDiv.style.backgroundPosition = `-${idx%3*100}% -${Math.floor(idx/3)*100}%`
-                        }
-                        storeData['lastSuc'].push(idx)
-                        storeData['challenge'].pop()
-                    } else{
-                        let idx = storeData['helper'].at(-1)
-                        if (idx==9){
-                            targetDiv.style.backgroundImage="url(img/cards3.png)"
-                            targetDiv.style.backgroundPosition = "-100% 0%"
-                        } else if (idx==8){
-                            targetDiv.style.backgroundImage="url(img/cards3.png)"
-                            targetDiv.style.backgroundPosition = "0% 0%"
-                        } else {
-                            targetDiv.style.backgroundImage="url(img/cards2.png)"
-                            targetDiv.style.backgroundPosition = `-${(idx+1)%3*100}% -${Math.floor((idx+1)/3)*100}%`
-                        }
-                        storeData['lastFail'].push(idx)
-                        storeData['helper'].pop()
+(function () {
+    const STORAGE_KEY = "morningm00n_gang";
+    const RATIO = 136 / 190;
 
-                    }
-                }else{
-                    if (target.id.includes("suc")==true){
-                        storeData['challenge'].push(storeData['lastSuc'].at(-1))
-                        storeData['lastSuc'].pop()
-                    } else{
-                        storeData['helper'].push(storeData['lastFail'].at(-1))
-                        storeData['lastFail'].pop()
-                    }
-                    delete storeData['fliped'][target.id]
-                }
-                newCard.classList.toggle('flipped')
-                localStorage.setItem("morningm00n_gang", JSON.stringify(storeData))
-            })
+    const challengeCountEl = document.getElementById("challengeCount");
+    const helperCountEl = document.getElementById("helperCount");
+    const cardHintEl = document.getElementById("cardHint");
+    const newCard = document.getElementById("newCard");
+    const cardFront = document.getElementById("cardFront");
+    const cardBack = document.getElementById("cardBack");
+    const cardFit = document.getElementById("cardFit");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const btnPrimary = document.getElementById("btnPrimary");
+    const btnSecondary = document.getElementById("btnSecondary");
+    const btnNew = document.getElementById("btnNew");
+
+    let storeData = null;
+    let pendingSaved = null;
+    let modalMode = "resume";
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
         }
+        return arr;
     }
-    let cardBtn = document.getElementById('newCard')
-    cardBtn.style.height = "calc(min(140vw, calc( 100vh - min(2vw, 2vh) - 2 * min(20vw,200px) - min(3vw , 3vh))))"
-    cardBtn.style.width = "calc(min(100vw, calc(136 / 190 * ( 100vh - min(2vw, 2vh) - 2 * min(20vw,200px) - min(3vw , 3vh)))))"
 
-    console.log(cardBtn.style.height)
-    console.log(cardBtn.style.width)
+    function createNewState() {
+        return {
+            fliped: {},
+            helper: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
+            challenge: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
+            lastSuc: [],
+            lastFail: []
+        };
+    }
 
-    document.getElementById('cardFront').style.backgroundImage = "url('img/cards3.png')"
-    document.getElementById('cardFront').style.backgroundSize = "300%"
-    document.getElementById('cardFront').style.backgroundPositionX = "100%"
-    document.getElementById('cardBack').style.backgroundSize = "300%"
-    document.getElementById('cardBack').style.backgroundPositionX = "100%"
+    function save() {
+        if (storeData) localStorage.setItem(STORAGE_KEY, JSON.stringify(storeData));
+    }
 
-    let storeData = null
-    while (true) {
-        storeData = localStorage.getItem("morningm00n_gang")
-        if (storeData != null) {
-            let ans = confirm("진행 중인 게임이 있습니다. 이어서 할까요?")
-            if (ans == true) {
-                storeData = JSON.parse(storeData)
-                break
+    function updateStats() {
+        if (!storeData) return;
+        challengeCountEl.textContent = String(storeData.challenge.length);
+        helperCountEl.textContent = String(storeData.helper.length);
+    }
+
+    function paintCard(kind, idx) {
+        let image;
+        let position;
+        if (kind === "challenge") {
+            if (idx === 9) {
+                image = "img/cards2.png";
+                position = "0% 0%";
             } else {
-                let ans = confirm("새로운 게임을 시작할까요?")
-                if (ans == true) {
-                    storeData = null
-                    localStorage.removeItem('morningm00n_gang')
-                }
+                image = "img/cards1.png";
+                position = "-" + ((idx % 3) * 100) + "% -" + (Math.floor(idx / 3) * 100) + "%";
+            }
+        } else {
+            if (idx === 9) {
+                image = "img/cards3.png";
+                position = "-100% 0%";
+            } else if (idx === 8) {
+                image = "img/cards3.png";
+                position = "0% 0%";
+            } else {
+                image = "img/cards2.png";
+                position = "-" + (((idx + 1) % 3) * 100) + "% -" + (Math.floor((idx + 1) / 3) * 100) + "%";
             }
         }
-        if (storeData == null) {
-            storeData = {}
-            storeData["fliped"] = {}
-            storeData["helper"] = [0,1,2,3,4,5,6,7,8,9]
-            storeData["challenge"] = [0,1,2,3,4,5,6,7,8,9]
-            for (let index = 9; index > 0; index--) {
-                let idx = Math.floor(Math.random()*(index+1))
-                let tmp = storeData["helper"][idx]
-                storeData["helper"][idx] = storeData["helper"][index]
-                storeData["helper"][index]=tmp
+        const target = newCard.classList.contains("flipped") ? cardFront : cardBack;
+        target.style.backgroundImage = 'url("' + image + '")';
+        target.style.backgroundPosition = position;
+    }
+
+    function setHint(text) {
+        cardHintEl.textContent = text;
+    }
+
+    function handleToken(btn) {
+        if (!storeData) return;
+        const id = btn.id;
+        const isSuc = id.indexOf("suc") === 0;
+        const nowFlipped = btn.classList.toggle("flipped");
+        btn.setAttribute("aria-pressed", nowFlipped ? "true" : "false");
+
+        if (nowFlipped) {
+            const deck = isSuc ? storeData.challenge : storeData.helper;
+            if (!deck.length) {
+                btn.classList.remove("flipped");
+                btn.setAttribute("aria-pressed", "false");
+                setHint(isSuc ? "Challenge 카드가 없습니다" : "Helper 카드가 없습니다");
+                return;
             }
-            for (let index = 9; index > 0; index--) {
-                let idx = Math.floor(Math.random()*(index+1))
-                let tmp = storeData["challenge"][idx]
-                storeData["challenge"][idx] = storeData["challenge"][index]
-                storeData["challenge"][index]=tmp
+            const idx = deck.pop();
+            if (isSuc) {
+                storeData.lastSuc.push(idx);
+            } else {
+                storeData.lastFail.push(idx);
             }
-            storeData['lastSuc'] = []
-            storeData['lastFail'] = []
-            break
+            storeData.fliped[id] = true;
+            paintCard(isSuc ? "challenge" : "helper", idx);
+            setHint(isSuc ? "Challenge 카드 공개" : "Helper 카드 공개");
+        } else {
+            const stack = isSuc ? storeData.lastSuc : storeData.lastFail;
+            const deck = isSuc ? storeData.challenge : storeData.helper;
+            if (stack.length) deck.push(stack.pop());
+            delete storeData.fliped[id];
+            setHint("카드를 덱으로 되돌렸습니다");
+        }
+
+        newCard.classList.toggle("flipped");
+        updateStats();
+        save();
+    }
+
+    function bindToken(btn) {
+        btn.addEventListener("click", function () {
+            handleToken(btn);
+        });
+        btn.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                btn.click();
+            }
+        });
+    }
+
+    function resetTokenUI() {
+        document.querySelectorAll("#processArea0 .token, #processArea1 .token").forEach(function (el) {
+            el.classList.remove("flipped");
+            el.setAttribute("aria-pressed", "false");
+        });
+        newCard.classList.remove("flipped");
+    }
+
+    function applyFlippedState() {
+        resetTokenUI();
+        if (!storeData) return;
+        Object.keys(storeData.fliped || {}).forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el && el.classList.contains("token")) {
+                el.classList.add("flipped");
+                el.setAttribute("aria-pressed", "true");
+            }
+        });
+    }
+
+    function startGame(state, isNew) {
+        storeData = state;
+        if (isNew) save();
+        applyFlippedState();
+        updateStats();
+        setHint("토큰을 눌러 카드를 공개하세요");
+        requestAnimationFrame(fitCard);
+    }
+
+    function startNewGame() {
+        startGame(createNewState(), true);
+    }
+
+    function parseSaved(raw) {
+        try {
+            const data = JSON.parse(raw);
+            if (!data || typeof data !== "object") return null;
+            if (!Array.isArray(data.challenge) || !Array.isArray(data.helper)) return null;
+            if (!data.fliped || typeof data.fliped !== "object") data.fliped = {};
+            if (!Array.isArray(data.lastSuc)) data.lastSuc = [];
+            if (!Array.isArray(data.lastFail)) data.lastFail = [];
+            return data;
+        } catch (e) {
+            return null;
         }
     }
 
-    for (const key in storeData["fliped"]) {
-        let target = document.getElementById(key)
-        target.classList.add('flipped')
+    function closeModal() {
+        modal.hidden = true;
     }
-    
+
+    function openResumeModal(saved) {
+        pendingSaved = saved;
+        modalMode = "resume";
+        modalTitle.textContent = "진행 중인 게임이 있습니다";
+        modalText.textContent = "이어서 하시겠습니까?";
+        btnPrimary.textContent = "이어하기";
+        btnPrimary.className = "btn primary";
+        btnSecondary.textContent = "새 게임";
+        btnSecondary.className = "btn danger";
+        modal.hidden = false;
+        btnPrimary.focus();
+    }
+
+    function openNewConfirm() {
+        modalMode = "confirmNew";
+        modalTitle.textContent = "새 게임을 시작할까요?";
+        modalText.textContent = "현재 진행 중인 기록이 사라집니다.";
+        btnPrimary.textContent = "취소";
+        btnPrimary.className = "btn ghost";
+        btnSecondary.textContent = "새 게임";
+        btnSecondary.className = "btn danger";
+        modal.hidden = false;
+        btnPrimary.focus();
+    }
+
+    function onPrimary() {
+        if (modalMode === "resume") {
+            closeModal();
+            startGame(pendingSaved || createNewState(), false);
+            pendingSaved = null;
+        } else {
+            closeModal();
+        }
+    }
+
+    function onSecondary() {
+        closeModal();
+        pendingSaved = null;
+        startNewGame();
+    }
+
+    function fitCard() {
+        const rect = cardFit.getBoundingClientRect();
+        const availableW = Math.max(0, rect.width - 20);
+        const availableH = Math.max(0, rect.height - 20);
+        if (availableW < 40 || availableH < 40) return;
+        let h = availableH;
+        let w = h * RATIO;
+        if (w > availableW) {
+            w = availableW;
+            h = w / RATIO;
+        }
+        newCard.style.width = Math.floor(w) + "px";
+        newCard.style.height = Math.floor(h) + "px";
+    }
+
+    document.querySelectorAll("#processArea0 .token, #processArea1 .token").forEach(bindToken);
+
+    btnNew.addEventListener("click", function () {
+        if (!storeData) {
+            startNewGame();
+        } else {
+            openNewConfirm();
+        }
+    });
+
+    btnPrimary.addEventListener("click", onPrimary);
+    btnSecondary.addEventListener("click", onSecondary);
+
+    modal.addEventListener("click", function (e) {
+        if (e.target === modal && modalMode === "confirmNew") closeModal();
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !modal.hidden && modalMode === "confirmNew") closeModal();
+    });
+
+    window.addEventListener("resize", function () {
+        requestAnimationFrame(fitCard);
+    });
+
+    window.addEventListener("orientationchange", function () {
+        setTimeout(fitCard, 80);
+    });
+
+    window.addEventListener("load", fitCard);
+
+    const savedRaw = localStorage.getItem(STORAGE_KEY);
+    const saved = savedRaw ? parseSaved(savedRaw) : null;
+
+    if (saved) {
+        challengeCountEl.textContent = String(saved.challenge.length);
+        helperCountEl.textContent = String(saved.helper.length);
+        openResumeModal(saved);
+    } else {
+        startNewGame();
+    }
+
+    requestAnimationFrame(fitCard);
+    setTimeout(fitCard, 120);
+})();
 </script>
-
+</body>
 </html>
